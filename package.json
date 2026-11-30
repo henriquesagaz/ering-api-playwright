@@ -1,0 +1,26 @@
+{
+  "name": "ering-api-playwright",
+  "version": "1.0.0",
+  "description": "Playwright API tests coverage to Elden Ring public API. ",
+  "homepage": "https://github.com/henriquesagaz/ering-api-playwright#readme",
+  "bugs": {
+    "url": "https://github.com/henriquesagaz/ering-api-playwright/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/henriquesagaz/ering-api-playwright.git"
+  },
+  "license": "ISC",
+  "author": "Henrique Costa",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  }
+}
