@@ -1,0 +1,28 @@
+services:
+  playwright-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: playwright
+    ipc: host
+    ports:
+      - "${PLAYWRIGHT_HTML_PORT:-9323}:${PLAYWRIGHT_HTML_PORT:-9323}"
+    env_file:
+      - .env
+    environment:
+      - CI=${CI:-true}
+      - BASE_URL=${BASE_URL:-https://eldenring.fanapis.com/}
+      - PLAYWRIGHT_HTML_HOST=${PLAYWRIGHT_HTML_HOST:-0.0.0.0}
+      - PLAYWRIGHT_HTML_PORT=${PLAYWRIGHT_HTML_PORT:-9323}
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - .:/app
+      - /app/node_modules
+    command: ["sleep", "infinity"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -d /app/node_modules/@playwright/test && node -v >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
