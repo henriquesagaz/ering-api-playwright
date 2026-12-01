@@ -52,9 +52,9 @@ jobs:
           GREP_FILTER: ${{ github.event.inputs.test_grep }}
         run: |
           if [ -n "$GREP_FILTER" ]; then
-            docker compose run --rm --no-build playwright-tests npx playwright test --grep "$GREP_FILTER"
+            docker compose run --rm playwright-tests npx playwright test --grep "$GREP_FILTER"
           else
-            docker compose run --rm --no-build playwright-tests npx playwright test
+            docker compose run --rm playwright-tests npx playwright test
           fi
 
       # Faz upload do relatório HTML e traces mesmo se algum teste falhar
