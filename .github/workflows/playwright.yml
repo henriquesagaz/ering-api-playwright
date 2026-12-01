@@ -1,27 +1,69 @@
-name: Playwright Tests
+name: Elden Ring API - Test Suite
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main ]
+  # Roda diariamente às 08:00 BRT (11:00 UTC) para monitorar quebras de contrato na API externa
+  schedule:
+    - cron: '0 11 * * *'
+  # Permite disparo manual pela interface do GitHub com filtro opcional (ex: @contract)
+  workflow_dispatch:
+    inputs:
+      test_grep:
+        description: 'Filtrar testes por tag ou nome (deixe vazio para rodar todos)'
+        required: false
+        default: ''
+
+# Cancela execuções em andamento na mesma branch se um novo commit for enviado
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    timeout-minutes: 60
+  api-tests:
+    name: Run Playwright API Tests
+    timeout-minutes: 15
     runs-on: ubuntu-latest
+
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-    - name: Run Playwright tests
-      run: npx playwright test
-    - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 30
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Constrói a imagem usando o cache do GitHub Actions
+      - name: Build Docker image with cache
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          load: true
+          tags: eldenring-api-tests:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run Playwright Tests via Docker Compose
+        env:
+          CI: true
+          BASE_URL: ${{ vars.BASE_URL || 'https://eldenring.fanapis.com' }}
+          GREP_FILTER: ${{ github.event.inputs.test_grep }}
+        run: |
+          if [ -n "$GREP_FILTER" ]; then
+            docker compose run --rm --no-build playwright-tests npx playwright test --grep "$GREP_FILTER"
+          else
+            docker compose run --rm --no-build playwright-tests npx playwright test
+          fi
+
+      # Faz upload do relatório HTML e traces mesmo se algum teste falhar
+      - name: Upload Playwright Report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 15

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { AmmoClient } from './clients/ammo.client'; 
+import { AmmoClient } from '../clients/ammo.client'; 
 
 test('Validar contrato de Ammos', async ({ request }) => {
   const ammoClient = new AmmoClient(request);

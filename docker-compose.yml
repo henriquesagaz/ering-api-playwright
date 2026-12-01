@@ -1,5 +1,6 @@
 services:
   playwright-tests:
+    image: eldenring-api-tests:latest
     build:
       context: .
       dockerfile: Dockerfile
@@ -8,10 +9,11 @@ services:
     ports:
       - "${PLAYWRIGHT_HTML_PORT:-9323}:${PLAYWRIGHT_HTML_PORT:-9323}"
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       - CI=${CI:-true}
-      - BASE_URL=${BASE_URL:-https://eldenring.fanapis.com/}
+      - BASE_URL=${BASE_URL:-https://eldenring.fanapis.com}
       - PLAYWRIGHT_HTML_HOST=${PLAYWRIGHT_HTML_HOST:-0.0.0.0}
       - PLAYWRIGHT_HTML_PORT=${PLAYWRIGHT_HTML_PORT:-9323}
     volumes:
