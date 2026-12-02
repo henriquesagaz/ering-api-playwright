@@ -8,4 +8,9 @@ export class AmmoClient extends BaseApiClient {
     // Repassa a responsabilidade de validação para a classe pai
     return this.getAndValidateList(this.endpoint, AmmoSchema);
   }
+
+  async getLimitedAmmos(quantity: number) {
+    let filterEndpoint = `${this.endpoint}?limit=${quantity}`;
+    return this.getAndValidateList(filterEndpoint, AmmoSchema);
+  }
 }

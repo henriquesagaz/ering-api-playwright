@@ -9,7 +9,3 @@ export const BaseSchema = <T extends z.ZodTypeAny>(itemSchema: T) => {
     data: z.array(itemSchema), // return object 
   });
 };
-
-// Automatically infer the TypeScript type
-// export type baseSchema = z.infer<typeof BaseSchema>;
-
