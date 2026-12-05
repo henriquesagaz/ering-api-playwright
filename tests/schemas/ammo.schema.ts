@@ -17,10 +17,6 @@ export const attackPowerFieldSchema = z
   ])
   .optional();
 
-/**
- * Na API /ammos, `passive` costuma vir como string (ex.: "-" ou "Causes blood loss build up (55)"),
- * mas aceitamos também null/array/record para absorver variações em outros registros.
- */
 export const passiveFieldSchema = z
   .union([
     z.string(),
@@ -32,8 +28,8 @@ export const passiveFieldSchema = z
 
 export const ammoItemSchema = z
   .object({
-    id: z.string().min(1, 'id da munição deve ser não vazio'),
-    name: z.string().min(1, 'name da munição deve ser não vazio'),
+    id: z.string().min(1, 'id da munição não deve retornar vazio'),
+    name: z.string().min(1, 'name da munição não deve retornar vazio'),
     image: z.string().url().nullable().optional(),
     description: z.string().nullable().optional(),
     type: z.string().nullable().optional(),
