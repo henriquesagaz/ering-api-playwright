@@ -48,7 +48,7 @@ Você pode rodar a suíte localmente com Node.js ou de forma totalmente isolada 
 
 ### 2. Executar os testes
 - **Via Docker Compose (recomendado para ambiente isolado):**
-```docker compose up --build --abort-on-container-exit* ```
+```docker compose up --build --abort-on-container-exit```
 - **Via Node.js localmente:**
 ```npm ci```
 ```npx playwright test```
